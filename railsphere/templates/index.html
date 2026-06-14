@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAILSPHERE – Smart Railway Reservation & Management System</title>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+
+    <!-- =========================================================================
+         NOTIFICATION CONTEXT
+         ========================================================================= -->
+    <div id="notification-container"></div>
+
+    <!-- =========================================================================
+         LOGIN & REGISTRATION CONTAINER (AUTH SCREEN)
+         ========================================================================= -->
+    <div id="auth-page">
+        <div class="auth-card">
+            <div class="auth-header">
+                <div class="auth-logo">RAIL<span>SPHERE</span></div>
+                <div class="auth-subtitle">Enterprise Railway Reservation & Management</div>
+            </div>
+            
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="login-email">Email Address</label>
+                    <input type="email" id="login-email" class="form-control" placeholder="admin@railsphere.com" required value="admin@railsphere.com">
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" class="form-control" placeholder="••••••••" required value="admin123">
+                </div>
+                <div style="margin-top: 10px; margin-bottom: 20px;">
+                    <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; padding: 12px;">
+                        <i class="fa-solid fa-right-to-bracket"></i> Sign In to Terminal
+                    </button>
+                </div>
+            </form>
+            <div style="text-align: center; font-size: 0.8rem; color: var(--text-secondary);">
+                Smart Railway Reservation & Management Platform
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         MAIN APPLICATION LAYOUT (MAIN APP)
+         ========================================================================= -->
+    <div id="app-container" style="display: none;">
+        
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="brand-section">
+                <div class="brand-logo-container">
+                    <i class="fa-solid fa-train-subway" style="color: #000; font-size: 1.4rem;"></i>
+                </div>
+                <div class="brand-name">
+                    RAILSPHERE
+                    <span>MANAGEMENT SYSTEM</span>
+                </div>
+            </div>
+
+            <nav style="flex-grow: 1;">
+                <ul class="nav-links">
+                    <li class="nav-item active" data-module="dashboard">
+                        <a href="#"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
+                    </li>
+                    <li class="nav-item" data-module="passengers">
+                        <a href="#"><i class="fa-solid fa-users"></i> Passengers</a>
+                    </li>
+                    <li class="nav-item" data-module="trains">
+                        <a href="#"><i class="fa-solid fa-train"></i> Train Fleet</a>
+                    </li>
+                    <li class="nav-item" data-module="stations">
+                        <a href="#"><i class="fa-solid fa-city"></i> Stations</a>
+                    </li>
+                    <li class="nav-item" data-module="routes">
+                        <a href="#"><i class="fa-solid fa-route"></i> Route Maps</a>
+                    </li>
+                    <li class="nav-item" data-module="bookings">
+                        <a href="#"><i class="fa-solid fa-ticket"></i> Bookings</a>
+                    </li>
+                    <li class="nav-item" data-module="payments">
+                        <a href="#"><i class="fa-solid fa-credit-card"></i> Payments</a>
+                    </li>
+                    <li class="nav-item" data-module="reports">
+                        <a href="#"><i class="fa-solid fa-chart-pie"></i> Reports Center</a>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="user-profile-section">
+                <div class="user-avatar" id="avatar-letter">A</div>
+                <div class="user-details">
+                    <div class="user-name" id="profile-name">Zayan Khan</div>
+                    <div class="user-role" id="profile-role">Admin</div>
+                </div>
+                <button class="logout-btn" id="btn-logout" title="Sign Out">
+                    <i class="fa-solid fa-power-off"></i>
+                </button>
+            </div>
+        </aside>
+
+        <!-- MAIN WINDOW -->
+        <main class="main-content">
+
+            <!-- -------------------------------------------------------------
+                 DASHBOARD MODULE
+                 ------------------------------------------------------------- -->
+            <section id="module-dashboard" class="module active">
+                <div class="page-header">
+                    <h1 class="page-title">Command & Operational Control</h1>
+                    <div class="page-actions">
+                        <button class="btn btn-secondary" onclick="app.loadDashboardStats()"><i class="fa-solid fa-rotate"></i> Refresh Board</button>
+                    </div>
+                </div>
+
+                <!-- Train Illustration Banner with loop track animation -->
+                <div class="hero-banner">
+                    <div class="hero-text">
+                        <h2 class="hero-title">Welcome back, <span id="welcome-name">Admin</span>!</h2>
+                        <p class="hero-description">
+                            Welcome to the Railsphere Enterprise Dashboard. Securely manage passenger manifests, track revenue growth, schedule routes, and inspect real-time database transactions.
+                        </p>
+                        <button class="btn btn-primary" onclick="app.switchTab('bookings')">
+                            <i class="fa-solid fa-plus"></i> Open Booking Terminal
+                        </button>
+                    </div>
+                    <div class="hero-animation">
+                        <div class="train-smoke"></div>
+                        <div class="animated-train">
+                            <div class="train-wheels">
+                                <div class="wheel"></div>
+                                <div class="wheel"></div>
+                                <div class="wheel"></div>
+                            </div>
+                        </div>
+                        <div class="railway-tracks"></div>
+                    </div>
+                </div>
+
+                <!-- KPI Statistics Grid -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fa-solid fa-train"></i></div>
+                        <div class="stat-info">
+                            <div class="stat-value" id="stat-trains">0</div>
+                            <div class="stat-label">Active Fleet</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fa-solid fa-users"></i></div>
+                        <div class="stat-info">
+                            <div class="stat-value" id="stat-passengers">0</div>
+                            <div class="stat-label">Passengers</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fa-solid fa-receipt"></i></div>
+                        <div class="stat-info">
+                            <div class="stat-value" id="stat-bookings">0</div>
+                            <div class="stat-label">Total Bookings</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="color: #64ffda; background: rgba(100,255,250,0.1);"><i class="fa-solid fa-dollar-sign"></i></div>
+                        <div class="stat-info">
+                            <div class="stat-value" id="stat-revenue">$0.00</div>
+                            <div class="stat-label">Revenue Collected</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Secondary Row of KPIs (SaaS Metrics) -->
+                <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); margin-bottom: 40px;">
+                    <div class="stat-card" style="border-left: 4px solid var(--gold);">
+                        <div class="stat-icon"><i class="fa-solid fa-chair"></i></div>
+                        <div class="stat-info">
+                            <div class="stat-value" id="stat-avail-seats">0</div>
+                            <div class="stat-label">Seats Available</div>
+                        </div>
+                    </div>
+                    <div class="stat-card" style="border-left: 4px solid var(--danger);">
+                        <div class="stat-icon" style="color: var(--danger); background: rgba(255,74,74,0.1);"><i class="fa-solid fa-clock"></i></div>
+                        <div class="stat-info">
+                            <div class="stat-value" id="stat-pending-payments">0</div>
+                            <div class="stat-label">Pending Payments</div>
+                        </div>
+                    </div>
+                    <div class="stat-card" style="border-left: 4px solid var(--accent-blue);">
+                        <div class="stat-icon" style="color: var(--accent-blue); background: rgba(100,255,218,0.1);"><i class="fa-solid fa-crown"></i></div>
+                        <div class="stat-info">
+                            <div class="stat-value" id="stat-popular-train" style="font-size: 1.3rem;">None</div>
+                            <div class="stat-label">Most Booked Train</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Section -->
+                <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); margin-bottom: 40px;">
+                    <div class="glass-panel" style="margin-bottom: 0;">
+                        <div class="panel-header">
+                            <h3 class="panel-title"><i class="fa-solid fa-chart-line"></i> Revenue Ledger</h3>
+                        </div>
+                        <div style="height: 220px; position: relative;">
+                            <canvas id="chart-revenue"></canvas>
+                        </div>
+                    </div>
+                    <div class="glass-panel" style="margin-bottom: 0;">
+                        <div class="panel-header">
+                            <h3 class="panel-title"><i class="fa-solid fa-chart-bar"></i> Booking Trends</h3>
+                        </div>
+                        <div style="height: 220px; position: relative;">
+                            <canvas id="chart-booking-trend"></canvas>
+                        </div>
+                    </div>
+                    <div class="glass-panel" style="margin-bottom: 0;">
+                        <div class="panel-header">
+                            <h3 class="panel-title"><i class="fa-solid fa-chart-pie"></i> Fleet Occupancy</h3>
+                        </div>
+                        <div style="height: 220px; position: relative;">
+                            <canvas id="chart-occupancy"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Train Status Cards Section -->
+                <div class="glass-panel">
+                    <div class="panel-header">
+                        <h3 class="panel-title"><i class="fa-solid fa-circle-play" style="color: var(--success); animation: pulse 1.5s infinite;"></i> Real-Time Train Status Monitor</h3>
+                    </div>
+                    <div class="stats-grid" id="dashboard-train-status-container" style="margin-bottom: 0; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));">
+                        <!-- Loaded via JS -->
+                        <div style="grid-column: span 3; text-align:center; color: var(--text-secondary);">Querying train telemetry...</div>
+                    </div>
+                </div>
+
+                <!-- Split Grid: Recent Bookings & Recent Payments Tables -->
+                <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(450px, 1fr)); margin-bottom: 40px;">
+                    <!-- Recent Bookings Table -->
+                    <div class="glass-panel" style="margin-bottom: 0;">
+                        <div class="panel-header">
+                            <h3 class="panel-title"><i class="fa-solid fa-ticket"></i> Recent Bookings</h3>
+                            <button class="btn btn-secondary" style="padding: 5px 12px; font-size:0.75rem;" onclick="app.switchTab('bookings')">Open Registry</button>
+                        </div>
+                        <div class="table-container">
+                            <table class="custom-table" id="dashboard-bookings-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Passenger</th>
+                                        <th>Train</th>
+                                        <th>Seats</th>
+                                        <th>Total Fare</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td colspan="6" style="text-align:center;">Loading logs...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Recent Payments Table -->
+                    <div class="glass-panel" style="margin-bottom: 0;">
+                        <div class="panel-header">
+                            <h3 class="panel-title"><i class="fa-solid fa-credit-card"></i> Recent Payments</h3>
+                            <button class="btn btn-secondary" style="padding: 5px 12px; font-size:0.75rem;" onclick="app.switchTab('payments')">Open Ledger</button>
+                        </div>
+                        <div class="table-container">
+                            <table class="custom-table" id="dashboard-payments-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Booking</th>
+                                        <th>Passenger</th>
+                                        <th>Amount</th>
+                                        <th>Date</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td colspan="6" style="text-align:center;">Loading logs...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Railway Map Visualization & Activity Timeline -->
+                <div class="stats-grid" style="grid-template-columns: 1fr 1fr; margin-bottom: 20px;">
+                    <div class="glass-panel" style="margin-bottom: 0;">
+                        <div class="panel-header">
+                            <h3 class="panel-title"><i class="fa-solid fa-map-location-dot"></i> Station Network Topology</h3>
+                        </div>
+                        <div class="route-map-panel" id="route-map-container" style="display:flex; flex-direction:column; gap:12px; max-height: 250px; overflow-y: auto;">
+                            <!-- Loaded via JS -->
+                        </div>
+                    </div>
+                    <div class="glass-panel" style="margin-bottom: 0;">
+                        <div class="panel-header">
+                            <h3 class="panel-title"><i class="fa-solid fa-history"></i> SQL Booking Activity Timeline</h3>
+                        </div>
+                        <div class="timeline-container" id="timeline-activity-container" style="display:flex; flex-direction:column; gap:15px; max-height: 250px; overflow-y: auto; padding-left:10px;">
+                            <!-- Loaded via JS -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- -------------------------------------------------------------
+                 PASSENGERS MODULE
+                 ------------------------------------------------------------- -->
+            <section id="module-passengers" class="module">
+                <div class="page-header">
+                    <h1 class="page-title">Passenger Records</h1>
+                    <div class="page-actions">
+                        <button class="btn btn-primary" onclick="app.openAddPassengerModal()"><i class="fa-solid fa-plus"></i> Add Passenger</button>
+                    </div>
+                </div>
+
+                <div class="glass-panel">
+                    <div class="table-controls">
+                        <div class="search-wrapper">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="passenger-search" class="search-bar" placeholder="Search by Passenger Name or CNIC..." oninput="app.filterPassengersTable()">
+                        </div>
+                        <div class="filter-wrapper">
+                            <select id="passenger-gender-filter" class="filter-select" onchange="app.filterPassengersTable()">
+                                <option value="">All Genders</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="custom-table" id="passengers-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Passenger Name</th>
+                                    <th>CNIC (National ID)</th>
+                                    <th>Phone Number</th>
+                                    <th>Gender</th>
+                                    <th style="text-align: right;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Loaded via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- -------------------------------------------------------------
+                 TRAINS MODULE
+                 ------------------------------------------------------------- -->
+            <section id="module-trains" class="module">
+                <div class="page-header">
+                    <h1 class="page-title">Train Fleet Management</h1>
+                    <div class="page-actions">
+                        <button class="btn btn-primary" onclick="app.openAddTrainModal()"><i class="fa-solid fa-plus"></i> Add Train Unit</button>
+                    </div>
+                </div>
+
+                <div class="glass-panel">
+                    <div class="table-controls">
+                        <div class="search-wrapper">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="train-search" class="search-bar" placeholder="Search by Train Name..." oninput="app.filterTrainsTable()">
+                        </div>
+                        <div class="filter-wrapper">
+                            <select id="train-status-filter" class="filter-select" onchange="app.filterTrainsTable()">
+                                <option value="">All Statuses</option>
+                                <option value="Active">Active</option>
+                                <option value="Maintenance">Maintenance</option>
+                                <option value="Cancelled">Cancelled</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="custom-table" id="trains-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Train Name</th>
+                                    <th>Total Seats</th>
+                                    <th>Available Seats</th>
+                                    <th>Status</th>
+                                    <th style="text-align: right;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Loaded via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- -------------------------------------------------------------
+                 STATIONS MODULE
+                 ------------------------------------------------------------- -->
+            <section id="module-stations" class="module">
+                <div class="page-header">
+                    <h1 class="page-title">Station Terminals</h1>
+                    <div class="page-actions">
+                        <button class="btn btn-primary" onclick="app.openAddStationModal()"><i class="fa-solid fa-plus"></i> Add Station</button>
+                    </div>
+                </div>
+
+                <div class="glass-panel">
+                    <div class="table-controls">
+                        <div class="search-wrapper">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="station-search" class="search-bar" placeholder="Search by Station Name or City..." oninput="app.filterStationsTable()">
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="custom-table" id="stations-table">
+                            <thead>
+                                <tr>
+                                    <th>Station ID</th>
+                                    <th>Station Name</th>
+                                    <th>City Location</th>
+                                    <th style="text-align: right;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Loaded via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- -------------------------------------------------------------
+                 ROUTES MODULE
+                 ------------------------------------------------------------- -->
+            <section id="module-routes" class="module">
+                <div class="page-header">
+                    <h1 class="page-title">Route Networks</h1>
+                    <div class="page-actions">
+                        <button class="btn btn-primary" onclick="app.openAddRouteModal()"><i class="fa-solid fa-plus"></i> Add New Route</button>
+                    </div>
+                </div>
+
+                <div class="glass-panel">
+                    <div class="table-controls">
+                        <div class="search-wrapper">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="route-search" class="search-bar" placeholder="Search by Train, Source or Destination..." oninput="app.filterRoutesTable()">
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="custom-table" id="routes-table">
+                            <thead>
+                                <tr>
+                                    <th>Route ID</th>
+                                    <th>Train Unit</th>
+                                    <th>Source Station</th>
+                                    <th>Destination Station</th>
+                                    <th>Distance (km)</th>
+                                    <th style="text-align: right;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Loaded via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- -------------------------------------------------------------
+                 BOOKINGS MODULE
+                 ------------------------------------------------------------- -->
+            <section id="module-bookings" class="module">
+                <div class="page-header">
+                    <h1 class="page-title">Booking Registry</h1>
+                    <div class="page-actions">
+                        <button class="btn btn-primary" onclick="app.openNewBookingModal()"><i class="fa-solid fa-plus"></i> New Ticket Booking</button>
+                    </div>
+                </div>
+
+                <div class="glass-panel">
+                    <div class="table-controls">
+                        <div class="search-wrapper">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="booking-search" class="search-bar" placeholder="Search by Passenger, CNIC, or Booking ID..." oninput="app.filterBookingsTable()">
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="custom-table" id="bookings-table">
+                            <thead>
+                                <tr>
+                                    <th>Booking ID</th>
+                                    <th>Passenger (CNIC)</th>
+                                    <th>Train Unit</th>
+                                    <th>Itinerary Route</th>
+                                    <th>Seats</th>
+                                    <th>Total Fare</th>
+                                    <th>Payment Status</th>
+                                    <th>Journey Date</th>
+                                    <th style="text-align: right;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Loaded via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- -------------------------------------------------------------
+                 PAYMENTS MODULE
+                 ------------------------------------------------------------- -->
+            <section id="module-payments" class="module">
+                <div class="page-header">
+                    <h1 class="page-title">Billing & Transactions</h1>
+                </div>
+
+                <div class="glass-panel">
+                    <div class="table-controls">
+                        <div class="search-wrapper">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="payment-search" class="search-bar" placeholder="Search by Booking ID or Passenger..." oninput="app.filterPaymentsTable()">
+                        </div>
+                        <div class="filter-wrapper">
+                            <select id="payment-status-filter" class="filter-select" onchange="app.filterPaymentsTable()">
+                                <option value="">All Transactions</option>
+                                <option value="Paid">Paid</option>
+                                <option value="Pending">Pending</option>
+                                <option value="Refunded">Refunded</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="custom-table" id="payments-table">
+                            <thead>
+                                <tr>
+                                    <th>Payment ID</th>
+                                    <th>Booking Ref</th>
+                                    <th>Passenger Name</th>
+                                    <th>Train Unit</th>
+                                    <th>Amount Paid</th>
+                                    <th>Payment Date</th>
+                                    <th>Status</th>
+                                    <th style="text-align: right;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Loaded via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- -------------------------------------------------------------
+                 REPORTS MODULE
+                 ------------------------------------------------------------- -->
+            <section id="module-reports" class="module">
+                <div class="page-header">
+                    <h1 class="page-title">Reports & SQL Analytics</h1>
+                    <div class="page-actions">
+                        <button class="btn btn-danger" onclick="app.resetDatabase()"><i class="fa-solid fa-triangle-exclamation"></i> Reset Database (Seed)</button>
+                    </div>
+                </div>
+
+                <div class="reports-layout">
+                    <!-- Sidebar menu for reports -->
+                    <div class="report-types-list">
+                        <button class="report-type-btn active" data-report="passenger-booking">
+                            Passenger Bookings <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                        <button class="report-type-btn" data-report="train-revenue">
+                            Train Revenue Report <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                        <button class="report-type-btn" data-report="most-popular">
+                            Popular Trains <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                        <button class="report-type-btn" data-report="available-seats">
+                            Active Fleet & Seats <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                        <button class="report-type-btn" data-report="payment-status">
+                            Payments Above Avg <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                        
+                        <div class="glass-panel" style="padding: 15px; margin-top: 15px; margin-bottom: 0;">
+                            <div style="font-size: 0.8rem; font-weight: 600; color: var(--gold); margin-bottom: 10px; text-transform: uppercase;">
+                                Stored Proc Range Filter
+                            </div>
+                            <div class="form-group" style="margin-bottom: 10px;">
+                                <label style="font-size: 0.7rem;">Start Date</label>
+                                <input type="date" id="sp-start-date" class="form-control" style="padding: 6px; font-size: 0.8rem;" value="2026-06-01">
+                            </div>
+                            <div class="form-group" style="margin-bottom: 10px;">
+                                <label style="font-size: 0.7rem;">End Date</label>
+                                <input type="date" id="sp-end-date" class="form-control" style="padding: 6px; font-size: 0.8rem;" value="2026-07-31">
+                            </div>
+                            <button class="btn btn-primary" style="width: 100%; font-size: 0.8rem; padding: 8px;" onclick="app.loadRevenueByDatesReport()">
+                                <i class="fa-solid fa-chart-column"></i> Run Range SP
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Report Table Viewer -->
+                    <div class="glass-panel" style="overflow: hidden; display: flex; flex-direction: column;">
+                        <div class="panel-header">
+                            <h3 class="panel-title" id="report-title-label">Passenger Journey Details</h3>
+                            <button class="btn btn-secondary" onclick="app.downloadReportCSV()"><i class="fa-solid fa-download"></i> CSV</button>
+                        </div>
+                        <div class="table-container" style="max-height: 500px; overflow-y: auto;">
+                            <table class="custom-table" id="report-viewer-table">
+                                <thead>
+                                    <!-- Loaded Dynamically -->
+                                </thead>
+                                <tbody>
+                                    <!-- Loaded Dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- =========================================================================
+         ALL EDIT/ADD MODAL OVERLAYS
+         ========================================================================= -->
+
+    <!-- PASSENGER MODAL -->
+    <div class="modal-overlay" id="passenger-modal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 class="modal-title" id="passenger-modal-title">Add New Passenger</h3>
+                <button class="modal-close" onclick="app.closeModal('passenger-modal')">&times;</button>
+            </div>
+            <form id="passenger-form">
+                <input type="hidden" id="passenger-id-input">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="p-name">Full Passenger Name</label>
+                        <input type="text" id="p-name" class="form-control" placeholder="e.g. Ali Khan" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="p-cnic">CNIC Identity Card (Unique)</label>
+                        <input type="text" id="p-cnic" class="form-control" placeholder="e.g. 35201-1234567-1" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="p-phone">Mobile Phone</label>
+                            <input type="text" id="p-phone" class="form-control" placeholder="e.g. 0300-1234567" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="p-gender">Gender Group</label>
+                            <select id="p-gender" class="form-control" required>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="app.closeModal('passenger-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save passenger</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- TRAIN MODAL -->
+    <div class="modal-overlay" id="train-modal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 class="modal-title" id="train-modal-title">Add Train Unit</h3>
+                <button class="modal-close" onclick="app.closeModal('train-modal')">&times;</button>
+            </div>
+            <form id="train-form">
+                <input type="hidden" id="train-id-input">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="t-name">Train Name / Code</label>
+                        <input type="text" id="t-name" class="form-control" placeholder="e.g. Bullet-01" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="t-seats">Total Passenger Seats</label>
+                            <input type="number" id="t-seats" class="form-control" min="1" placeholder="e.g. 200" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="t-status">Operational Status</label>
+                            <select id="t-status" class="form-control" required>
+                                <option value="Active">Active</option>
+                                <option value="Maintenance">Maintenance</option>
+                                <option value="Cancelled">Cancelled</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="app.closeModal('train-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Train</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- STATION MODAL -->
+    <div class="modal-overlay" id="station-modal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 class="modal-title" id="station-modal-title">Add Station Terminal</h3>
+                <button class="modal-close" onclick="app.closeModal('station-modal')">&times;</button>
+            </div>
+            <form id="station-form">
+                <input type="hidden" id="station-id-input">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="s-name">Station Terminal Name</label>
+                        <input type="text" id="s-name" class="form-control" placeholder="e.g. Lahore Junction" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="s-city">City Location</label>
+                        <input type="text" id="s-city" class="form-control" placeholder="e.g. Lahore" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="app.closeModal('station-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Station</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ROUTE MODAL -->
+    <div class="modal-overlay" id="route-modal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 class="modal-title" id="route-modal-title">Map Train Route</h3>
+                <button class="modal-close" onclick="app.closeModal('route-modal')">&times;</button>
+            </div>
+            <form id="route-form">
+                <input type="hidden" id="route-id-input">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="r-train">Train Assignment</label>
+                        <select id="r-train" class="form-control" required>
+                            <!-- JS populated -->
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="r-source">Source Terminal</label>
+                            <select id="r-source" class="form-control" required>
+                                <!-- JS populated -->
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="r-dest">Destination Terminal</label>
+                            <select id="r-dest" class="form-control" required>
+                                <!-- JS populated -->
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="r-distance">Total Distance (km)</label>
+                        <input type="number" id="r-distance" class="form-control" step="0.1" min="0.1" placeholder="e.g. 1205.5" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="app.closeModal('route-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Map Route</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- NEW BOOKING MODAL -->
+    <div class="modal-overlay" id="booking-modal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 class="modal-title">Book Passenger Ticket</h3>
+                <button class="modal-close" onclick="app.closeModal('booking-modal')">&times;</button>
+            </div>
+            <form id="booking-form">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="b-passenger">Select Passenger</label>
+                        <select id="b-passenger" class="form-control" required>
+                            <!-- JS Populated -->
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="b-train">Select Train Route Assignment</label>
+                        <select id="b-train" class="form-control" onchange="app.handleBookingTrainChange()" required>
+                            <!-- JS Populated -->
+                        </select>
+                    </div>
+                    <div class="glass-panel" id="booking-train-detail" style="margin-top: 10px; margin-bottom: 20px; padding: 15px; font-size: 0.85rem; display: none;">
+                        <div>Route: <strong id="bk-route">N/A</strong></div>
+                        <div>Available Seats: <strong id="bk-seats">0</strong></div>
+                        <div>Unit Price: <strong id="bk-price">$0.00</strong></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="b-seats">Seats to Book</label>
+                            <input type="number" id="b-seats" class="form-control" value="1" min="1" oninput="app.calculateBookingFare()" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="b-date">Journey Date</label>
+                            <input type="date" id="b-date" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="b-payment">Payment Deposited ($)</label>
+                        <input type="number" id="b-payment" class="form-control" step="0.01" min="0.00" placeholder="0.00" required>
+                        <small style="color: var(--text-secondary);">Calculated Fare: <strong id="bk-calc-fare-label" style="color: var(--gold);">$0.00</strong></small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="app.closeModal('booking-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Execute Booking (SP)</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- TICKET PREVIEW/PRINT MODAL -->
+    <div class="modal-overlay" id="ticket-modal">
+        <div class="modal-box" style="width: 700px; max-width: 95%;">
+            <div class="modal-header">
+                <h3 class="modal-title"><i class="fa-solid fa-ticket"></i> E-Ticket Voucher</h3>
+                <button class="modal-close" onclick="app.closeModal('ticket-modal')">&times;</button>
+            </div>
+            <div class="modal-body" style="background: rgba(0,0,0,0.2);">
+                <div id="print-area">
+                    <!-- Ticket loaded via JS -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="app.closeModal('ticket-modal')">Close</button>
+                <button class="btn btn-primary" onclick="app.printTicket()"><i class="fa-solid fa-print"></i> Print E-Ticket</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONFIRM DELETE DIALOG -->
+    <div class="modal-overlay" id="confirm-modal">
+        <div class="modal-box" style="width: 400px;">
+            <div class="modal-header" style="border-bottom: none;">
+                <h3 class="modal-title" style="color: var(--danger);"><i class="fa-solid fa-triangle-exclamation"></i> Confirm Cancellation</h3>
+                <button class="modal-close" onclick="app.closeModal('confirm-modal')">&times;</button>
+            </div>
+            <div class="modal-body" style="padding-top: 0;">
+                <p id="confirm-message" style="color: var(--text-secondary); line-height: 1.5;">Are you sure you want to perform this delete action? This is permanent.</p>
+            </div>
+            <div class="modal-footer" style="border-top: none;">
+                <button class="btn btn-secondary" onclick="app.closeModal('confirm-modal')">No, abort</button>
+                <button class="btn btn-danger" id="confirm-action-btn">Yes, execute</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- JavaScript code -->
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
